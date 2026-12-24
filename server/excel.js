@@ -52,7 +52,8 @@ async function loadSheet(buffer, filename, sheetName) {
     if (!named.rowCount) throw new Error(`The tab "${sheetName}" is empty.`);
     return { wb, ws: named };
   }
-  const ws = wb.worksheets.find((w) => w.rowCount > 0);
+  const visible = (w) => w.state !== 'hidden' && w.state !== 'veryHidden';
+  const ws = wb.worksheets.find((w) => w.rowCount > 0 && visible(w)) || wb.worksheets.find((w) => w.rowCount > 0);
   if (!ws) throw new Error('The file has no data.');
   return { wb, ws };
 }
@@ -79,6 +80,7 @@ export async function readSheet(buffer, filename, columns, required, sheetName) 
   const rows = [];
   for (let r = headerRow + 1; r <= ws.rowCount; r++) {
     const row = ws.getRow(r);
+    if (row.hidden) continue; // rows hidden in the sheet (Hide row) are not used
     const obj = { _row: r };
     let empty = true;
     for (const [key, col] of Object.entries(map)) {
@@ -251,6 +253,7 @@ export async function readExamWorkbook(buffer, filename, sheetName) {
     let n = 0;
     for (let r = start; r <= ws.rowCount; r++) {
       const row = ws.getRow(r);
+      if (row.hidden) continue; // hidden rows (Hide row in Google Sheets) are not part of the schedule
       const obj = { _row: sheets.length > 1 ? `${r} (tab "${ws.name}")` : r };
       let empty = true;
       for (const [key, col] of Object.entries(map)) {
@@ -324,6 +327,7 @@ export async function readInvigilatorSheet(buffer, filename, sheetName) {
   const firstDataRow = Math.max(headerRow, dateRow || 0, timeRow || 0) + 1;
 
   const rows = [];
+  const hiddenPeople = [];
   const colors = new Map();
   const legend = {};
   for (let r = 1; r <= ws.rowCount; r++) {
@@ -339,6 +343,8 @@ export async function readInvigilatorSheet(buffer, filename, sheetName) {
     const nameCell = row.getCell(map.name);
     let name = str(cellValue(nameCell)).replace(/\s+/g, ' ');
     if (!name || /^كلي[ةه]\s/.test(name)) continue;
+    // A hidden row (Hide row) = not invigilating: control staff, on leave … – remember the name, use nothing else
+    if (row.hidden) { hiddenPeople.push(name); continue; }
     let collegeText = map.college ? str(cellValue(row.getCell(map.college))) : '';
     const m = name.match(CODE_IN_NAME);
     let rank = null;
@@ -369,6 +375,11 @@ export async function readInvigilatorSheet(buffer, filename, sheetName) {
   }
   return {
     rows,
+    // people in hidden rows: "خالد السيد (H) م" → { name: 'خالد السيد', college: 'H' }
+    hidden: hiddenPeople.map((n) => {
+      const m = n.match(CODE_IN_NAME);
+      return { name: (m ? n.replace(CODE_IN_NAME, ' ') : n).replace(/\s+م\.?$/, '').replace(/\s+/g, ' ').trim(), college: m ? m[1].toUpperCase() : '' };
+    }),
     dates: [...new Set(markCols.map((d) => d.date))].sort(),
     periods: markCols.length,
     byPeriod: markCols.some((d) => d.start),

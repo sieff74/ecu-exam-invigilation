@@ -47,6 +47,9 @@ export async function buildLookup(examBuffer, taBuffer) {
     if (byCode.has(code)) add(r.name, code, r.rank, true);
   }
   const listed = (key) => people.get(key)?.listed ? people.get(key) : null;
+  // rows hidden in the invigilators sheet (control staff, on leave, not invigilating): never shown in the search
+  const hiddenKeys = new Set((tas.hidden || []).map((h) => `${normName(h.name)}|${h.college}`));
+  for (const k of hiddenKeys) people.delete(k);
 
   // 2) every hall row of the schedule
   const rows = [];
@@ -111,8 +114,8 @@ export async function buildLookup(examBuffer, taBuffer) {
   }
   for (const p of people.values()) p.items.sort((a, b) => (a.date + a.start_time).localeCompare(b.date + b.start_time));
   // resigned / removed people are in neither sheet, so they are simply not here
-  const list = [...people.values()].filter((p) => p.listed || p.items.length).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-  return { list, byId: new Map(list.map((p) => [p.id, p])), builtAt: Date.now(), halls: rows.length };
+  const list = [...people.values()].filter((p) => (p.listed || p.items.length) && !hiddenKeys.has(`${normName(p.name)}|${p.code}`)).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  return { list, byId: new Map(list.map((p) => [p.id, p])), builtAt: Date.now(), halls: rows.length, hidden: hiddenKeys.size };
 }
 
 const card = (p) => {
