@@ -497,3 +497,17 @@ thead .sticky-col { z-index: 3; background: var(--surface-2); }
 .slot.committee-start { margin-top: 18px; position: relative; }
 .slot.committee-start::before { content: attr(data-committee); position: absolute; top: -17px; inset-inline-start: 2px; font-size: .72rem; font-weight: 700; color: var(--brand, #d2232a); }
 .slots .slot.committee-start:first-child { margin-top: 16px; }
+
+/* public lookup: control rooms + instructions */
+.info-box { margin-top: 22px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2, rgba(127,127,127,.06)); }
+.info-box h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.02rem; }
+.control-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.control-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface, transparent); border: 1px solid var(--border); border-inline-start: 4px solid; }
+.control-item b { margin-inline-start: auto; font-size: 1.05rem; }
+.instructions { text-align: start; line-height: 1.9; }
+.instructions h3 { color: var(--brand, #d2232a); }
+.instructions ol { margin: 6px 0 10px; padding-inline-start: 22px; }
+.instructions li { margin-bottom: 8px; }
+.instructions p { margin: 4px 0; }
+.instructions .thanks { font-weight: 700; }
+.instructions bdi { white-space: nowrap; }

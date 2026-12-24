@@ -549,5 +549,7 @@ export default {
  "Normal hall": "قاعة عادية",
  "Lecture theatre – several committees (لجنة 1، 2 …)": "مدرج – فيه كذا لجنة (لجنة 1، 2 …)",
  "Big drawing hall – several committees": "قاعة رسم كبيرة – فيها كذا لجنة",
- "{n} no longer in the list (hidden)": "{n} مش موجودين في الشيت تاني (اتخفوا)"
+ "{n} no longer in the list (hidden)": "{n} مش موجودين في الشيت تاني (اتخفوا)",
+ "Control rooms": "أماكن الكنترول",
+ "Collect the papers from control": "استلام الورق من كنترول"
 };

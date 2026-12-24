@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Search, ArrowRight, Clock, MapPin, Users, CalendarCheck, ExternalLink, LogIn } from 'lucide-react';
+import { Search, ArrowRight, Clock, MapPin, Users, CalendarCheck, ExternalLink, LogIn, ClipboardList, Building2 } from 'lucide-react';
+import { CONTROLS, INSTRUCTIONS, INSTRUCTIONS_TITLE, INSTRUCTIONS_INTRO, INSTRUCTIONS_OUTRO, INSTRUCTIONS_THANKS } from '../ecu-info.js';
 import { api } from '../api.js';
 import { CollegeBadge, Spinner, fmtDate, hallLabel } from '../components/ui.jsx';
 import { useT, PrefToggles } from '../i18n.jsx';
@@ -62,6 +63,8 @@ export default function FindSchedule({ onBack }) {
                 </button>
               ))}
             </div>
+            <Controls colleges={colleges} />
+            <Instructions />
           </>
         ) : !data ? <div className="center-pad"><Spinner /></div> : (
           <Schedule data={data} onBack={() => setPick(null)} />
@@ -94,6 +97,7 @@ function Schedule({ data, onBack }) {
       <div className="find-list">{upcoming.map((a, i) => <Item key={i} a={a} today={today} />)}</div>
       {past.length > 0 && <h3 className="h3">{t('Past committees')}</h3>}
       <div className="find-list past">{past.map((a, i) => <Item key={i} a={a} today={today} />)}</div>
+      <Instructions />
     </>
   );
 }
@@ -109,9 +113,47 @@ function Item({ a, today }) {
       </div>
       <div className="find-line"><Clock size={16} /> <span dir="ltr">{a.start_time} – {a.end_time}</span></div>
       <div className="find-line"><MapPin size={16} /> <b dir="auto">{hallLabel(a)}</b> <CollegeBadge abbr={a.college_abbr} color={a.college_color} /> <span className="muted small">{a.subject || a.college_name}</span></div>
+      {CONTROLS[a.college_abbr] && (
+        <div className="find-line"><Building2 size={16} /> {t('Collect the papers from control')} <b dir="ltr">{CONTROLS[a.college_abbr]}</b> <span className="muted small">({a.college_name})</span></div>
+      )}
       <div className="find-line"><Users size={16} /> {t('With you in the committee:')}{' '}
         {a.co.length ? a.co.map((c, i) => <span key={i} className="co"><b dir="auto">{c.name}</b> <CollegeBadge abbr={c.abbr} color={c.color} rank={c.rank} /></span>) : <span className="muted">{t('not decided yet')}</span>}
       </div>
     </div>
   );
 }
+
+/** Where each college's control is (papers are collected there 20 minutes before the exam). */
+function Controls({ colleges }) {
+  const t = useT();
+  if (!colleges.length) return null;
+  return (
+    <section className="info-box">
+      <h3><Building2 size={18} /> {t('Control rooms')}</h3>
+      <div className="control-grid">
+        {colleges.filter((c) => CONTROLS[c.abbr]).map((c) => (
+          <div key={c.id} className="control-item" style={{ borderInlineStartColor: c.color }}>
+            <CollegeBadge abbr={c.abbr} color={c.color} /> <span className="muted small">{c.name}</span>
+            <b dir="ltr">{CONTROLS[c.abbr]}</b>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** The exams office's instructions (official Arabic text, shown as written in both languages). */
+function Instructions() {
+  return (
+    <section className="info-box instructions" dir="rtl" lang="ar">
+      <h3><ClipboardList size={18} /> {INSTRUCTIONS_TITLE}</h3>
+      <p>{INSTRUCTIONS_INTRO}</p>
+      <ol>{INSTRUCTIONS.map((x, i) => <li key={i}>{ltrBits(x)}</li>)}</ol>
+      <p>{INSTRUCTIONS_OUTRO}</p>
+      <p className="thanks">{INSTRUCTIONS_THANKS}</p>
+    </section>
+  );
+}
+
+// keep English bits like "(Bubble Sheet)" in one piece inside the Arabic text
+const ltrBits = (text) => text.split(/(\([A-Za-z][A-Za-z .-]*\))/).map((part, i) => (i % 2 ? <bdi key={i} dir="ltr">{part}</bdi> : part));
