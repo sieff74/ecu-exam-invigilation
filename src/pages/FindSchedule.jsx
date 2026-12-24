@@ -22,7 +22,19 @@ export default function FindSchedule({ onBack }) {
   const [college, setCollege] = useState('');
   const [q, setQ] = useState('');
   const [list, setList] = useState(null);
-  const [pick, setPick] = useState(null);
+  // the open person lives in the address (#p=…), so the phone's back gesture / Back button returns to the search
+  const fromHash = () => { const m = /^#p=([\w-]+)$/.exec(window.location.hash); return m ? { id: m[1] } : null; };
+  const [pick, setPick] = useState(fromHash);
+  useEffect(() => {
+    const onPop = () => { setPick(fromHash()); window.scrollTo(0, 0); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const open = (i) => { window.history.pushState({ p: i.id }, '', `#p=${i.id}`); setPick(i); window.scrollTo(0, 0); };
+  const back = () => {
+    if (window.history.state?.p) window.history.back(); // same as the phone's back gesture
+    else { window.history.replaceState(null, '', window.location.pathname + window.location.search); setPick(null); window.scrollTo(0, 0); }
+  };
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -65,7 +77,7 @@ export default function FindSchedule({ onBack }) {
               {q.trim().length < 2 && <p className="muted center">{t('Type at least 2 letters of your name')}</p>}
               {list && list.length === 0 && <p className="muted center">{t('No name like this – try part of the name only, or change the college')}</p>}
               {list?.map((i) => (
-                <button key={i.id} className="find-person" onClick={() => setPick(i)}>
+                <button key={i.id} className="find-person" onClick={() => open(i)}>
                   <span className="name-cell" style={{ borderInlineStartColor: i.color }} dir="auto">{i.name}</span>
                   <CollegeBadge abbr={i.abbr} color={i.color} rank={i.rank} /> <span className="muted small">{i.college_name}{i.rank === 'assistant' ? ` · ${t('Assistant lecturer')}` : ''}</span>
                 </button>
@@ -73,7 +85,7 @@ export default function FindSchedule({ onBack }) {
             </div>
           </>
         ) : !data ? <div className="center-pad"><Spinner /></div> : (
-          <Schedule data={data} onBack={() => setPick(null)} />
+          <Schedule data={data} onBack={back} />
         )}
       </div>
       <Controls colleges={colleges} />
@@ -87,6 +99,20 @@ function Schedule({ data, onBack }) {
   const { invigilator: inv, assignments: list, today } = data;
   const upcoming = list.filter((a) => a.date >= today);
   const past = list.filter((a) => a.date < today);
+  // a sideways swipe anywhere on the schedule goes back to the search
+  useEffect(() => {
+    let x0 = null, y0 = null;
+    const start = (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; };
+    const end = (e) => {
+      if (x0 === null) return;
+      const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) onBack();
+    };
+    window.addEventListener('touchstart', start, { passive: true });
+    window.addEventListener('touchend', end, { passive: true });
+    return () => { window.removeEventListener('touchstart', start); window.removeEventListener('touchend', end); };
+  }, [onBack]);
   return (
     <>
       <div className="find-me">
