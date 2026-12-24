@@ -101,3 +101,19 @@ src/           React app (pages/, components/)
 scripts/       sample-data generator
 data/          SQLite database (created on first start)
 ```
+
+## النشر على Vercel (صفحة البحث بس، من غير داتابيز)
+
+على Vercel الموقع هو **صفحة البحث عن جدول المراقبات بس**. بيقرا الشيتين من Google Sheets على طول، وأي تعديل في الشيت بيظهر في خلال دقيقة تقريباً. مفيش داتابيز، ومفيش دخول إدارة ولا تأكيد حضور: التعديل بيتعمل من الشيت.
+
+1. في Vercel: **Add New → Project → Import** للريبو ده. Vercel بتعرف الإعدادات لوحدها من `vercel.json`، ومحتاجش تغيّر حاجة.
+2. اضغط **Deploy**.
+3. لازم الشيتين يكونوا متشيّرين بـ **Anyone with the link – Viewer**.
+
+**لو غيّرت لينكات الشيتات** (اختياري): من **Settings → Environment Variables** في Vercel، وبعدها اعمل Redeploy:
+- `EXAMS_SHEET_URL`: لينك شيت المواعيد
+- `TAS_SHEET_URL`: لينك شيت المعيدين
+
+لو ما حطّيتهمش، بيتاخد اللينكين اللي في `server/ecu-defaults.js`.
+
+النسخة الكاملة، بالإدارة والحضور والتعديل من الموقع، بتشتغل على جهازك بـ `npm start`.

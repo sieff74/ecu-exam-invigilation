@@ -1,5 +1,7 @@
 // SQLite persistence layer (uses Node's built-in node:sqlite – no native build needed)
 import { DatabaseSync } from 'node:sqlite';
+import { DEFAULT_COLLEGES, DEFAULT_SHEETS } from './ecu-defaults.js';
+export { DEFAULT_COLLEGES, DEFAULT_SHEETS };
 import fs from 'node:fs';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
@@ -160,22 +162,8 @@ if (/CHECK \(slot IN \(1,2\)\)/.test(db.prepare("SELECT sql FROM sqlite_master W
 } // row of this person in the Google Sheet (for writing marks back)
 
 // The university's 8 colleges, with the codes and colours used in the exams office sheets.
-export const DEFAULT_COLLEGES = [
-  { name: 'كلية حاسبات', abbr: 'CS', color: '#00ff00' },
-  { name: 'كلية بيطري', abbr: 'V', color: '#f1c232' },
-  { name: 'كلية فنون', abbr: 'ART', color: '#ffccff' },
-  { name: 'كلية تمريض', abbr: 'NUR', color: '#ff0000' },
-  { name: 'كلية دراسات أدبية', abbr: 'L', color: '#bdd7ee' },
-  { name: 'كلية إنسانيات', abbr: 'H', color: '#b7b7b7' },
-  { name: 'كلية إعلام', abbr: 'MEDIA', color: '#3c78d8' },
-  { name: 'كلية قانون', abbr: 'LAW', color: '#ff00ff' },
-];
-// The exams office's Google Sheets – linked from the first start, so everything loads by itself.
-export const DEFAULT_SHEETS = {
-  sheet_exam_url: 'https://docs.google.com/spreadsheets/d/1hSU8Aadqs_0l1nku5StWbr1kkV3DwTCu2XSXTfiyYoY/edit?usp=sharing',
-  sheet_inv_url: 'https://docs.google.com/spreadsheets/d/1znUOnEzudWalNQzD_fnHke18Xnup8bGDqVjGaux5Qhg/edit?usp=sharing',
-  public_sheet_link: 'https://docs.google.com/spreadsheets/d/1hSU8Aadqs_0l1nku5StWbr1kkV3DwTCu2XSXTfiyYoY/edit?usp=sharing',
-};
+
+
 // Earlier sheets of the exams office: a site still linked to one of them moves to the current ones.
 const OLD_SHEET_IDS = ['1V1_TfFzDy164F7yRyRPnyszOp-3gVrYg_ZS5BhtPOU8', '1p0gSgY7sMyIge0vpYFc10wHP7CjE7_TtVgAlumH9DCw', '1hKp1S4M-K-U2wU8UaR6sv1brZlT8rGjtBFjxb-wi9Mc'];
 // Names of the first version's placeholder colleges (replaced automatically when still untouched).
