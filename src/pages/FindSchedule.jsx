@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Search, ArrowRight, Clock, MapPin, Users, CalendarCheck, ExternalLink, LogIn, ClipboardList, Building2 } from 'lucide-react';
 import { CONTROLS, INSTRUCTIONS, INSTRUCTIONS_TITLE, INSTRUCTIONS_INTRO, INSTRUCTIONS_OUTRO, INSTRUCTIONS_THANKS } from '../ecu-info.js';
 import { api } from '../api.js';
-import { CollegeBadge, Spinner, fmtDate, hallLabel } from '../components/ui.jsx';
+import { CollegeBadge, Spinner, fmtDate, hallLabel, fmtRange } from '../components/ui.jsx';
 import { useT, PrefToggles } from '../i18n.jsx';
 import { lookup } from '../lookup-client.js';
 
@@ -118,7 +118,7 @@ function Item({ a, today }) {
         <b>{a.date === today && <span className="pill pill-blue">{t('Today')}</span>} {fmtDate(a.date, { weekday: 'long', day: 'numeric', month: 'long' })}</b>
         {st && <span className={`pill ${st[1]}`}>{t(st[0])}</span>}
       </div>
-      <div className="find-line"><Clock size={16} /> <span dir="ltr">{a.start_time} – {a.end_time}</span></div>
+      <div className="find-line"><Clock size={16} /> <span>{fmtRange(a.start_time, a.end_time)}</span></div>
       <div className="find-line"><MapPin size={16} /> <b dir="auto">{hallLabel(a)}</b> <CollegeBadge abbr={a.college_abbr} color={a.college_color} /> <span className="muted small">{a.subject || a.college_name}</span></div>
       {CONTROLS[a.college_abbr] && (
         <div className="find-line"><Building2 size={16} /> {t('Collect the papers from control')} <b dir="ltr">{CONTROLS[a.college_abbr]}</b> <span className="muted small">({a.college_name})</span></div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Search, CalendarRange, Eraser, Check, X } from 'lucide-react';
 import { api } from '../api.js';
-import { useData, Loader, CollegeBadge, Empty, useUi, useAction, fmtDate } from '../components/ui.jsx';
+import { useData, Loader, CollegeBadge, Empty, useUi, useAction, fmtDate, fmtRange, fmtTime } from '../components/ui.jsx';
 import { useT, translate } from '../i18n.jsx';
 
 export default function DutyDays() {
@@ -39,7 +39,7 @@ export default function DutyDays() {
   };
   const markPeriod = async (p, on) => {
     const who = college ? colleges.data?.find((c) => String(c.id) === college)?.abbr + ' ' + t('invigilators') : t('all invigilators');
-    const when = `${fmtDate(p.date)}${p.start ? ` ${p.start}–${p.end}` : ''}`;
+    const when = `${fmtDate(p.date)}${p.start ? ` ${fmtRange(p.start, p.end)}` : ''}`;
     if (!(await confirm({ title: on ? t('Mark whole period') : t('Clear whole period'), message: t(on ? 'Mark {who} for {when}?' : 'Unmark {who} for {when}?', { who, when }), okText: on ? t('Mark') : t('Clear') }))) return;
     if (await act(() => api.post('/duty/period', { date: p.date, start: p.start, end: p.end, on, college_id: college || undefined }), t("Updated"))) state.reload();
   };
@@ -64,7 +64,7 @@ export default function DutyDays() {
       {short.length > 0 && (
         <div className="alert alert-warn">
           <b>{t('{n} period(s) with fewer people marked than needed', { n: short.length })}</b> {t("(2 per hall):")}{' '}
-          {short.slice(0, 6).map((p) => `${fmtDate(p.date, { day: 'numeric', month: 'numeric' })} ${p.start} (${p.marked}/${p.need})`).join(' · ')}{short.length > 6 ? ' …' : ''}
+          {short.slice(0, 6).map((p) => `${fmtDate(p.date, { day: 'numeric', month: 'numeric' })} ${fmtTime(p.start)} (${p.marked}/${p.need})`).join(' · ')}{short.length > 6 ? ' …' : ''}
         </div>
       )}
       <div className="toolbar">
@@ -108,7 +108,7 @@ export default function DutyDays() {
                       const low = p.exams > 0 && p.marked < p.need;
                       return (
                         <th key={p.key} className="duty-head">
-                          <div className="duty-time">{p.start ? `${p.start}–${p.end}` : t('all day')}</div>
+                          <div className="duty-time">{p.start ? fmtRange(p.start, p.end) : t('all day')}</div>
                           <div className={`duty-need ${low ? 't-red' : p.exams ? 't-green' : ''}`} title={t('{a} halls · {b} invigilators needed · {c} marked', { a: p.exams, b: p.need, c: p.marked })}>
                             {p.exams ? `${p.marked}/${p.need}` : t('no exams')}
                           </div>

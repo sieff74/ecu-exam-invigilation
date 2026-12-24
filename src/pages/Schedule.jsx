@@ -4,8 +4,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api.js';
 import {
-  useData, Loader, Modal, CollegeBadge, InvigilatorChip, StatusPill, Empty, useUi, useAction, fmtDate, hallLabel,
-} from '../components/ui.jsx';
+  useData, Loader, Modal, CollegeBadge, InvigilatorChip, StatusPill, Empty, useUi, useAction, fmtDate, hallLabel, fmtRange } from '../components/ui.jsx';
 import AssignModal from '../components/AssignModal.jsx';
 import { useT } from '../i18n.jsx';
 
@@ -59,11 +58,11 @@ export default function Schedule() {
   const issues = all.filter((e) => e.warnings.length).length;
 
   const removeExam = async (e) => {
-    if (await confirm({ title: t("Delete exam session?"), message: t('Hall {hall} on {date} {time} and its invigilator assignments will be deleted.', { hall: e.hall_number, date: fmtDate(e.date), time: `${e.start_time}–${e.end_time}` }), danger: true, okText: t("Delete") }))
+    if (await confirm({ title: t("Delete exam session?"), message: t('Hall {hall} on {date} {time} and its invigilator assignments will be deleted.', { hall: e.hall_number, date: fmtDate(e.date), time: fmtRange(e.start_time, e.end_time) }), danger: true, okText: t("Delete") }))
       if (await act(() => api.del(`/exams/${e.id}`), t("Exam session deleted"))) reload();
   };
   const removePeriod = async (d, p) => {
-    if (await confirm({ title: t("Delete whole period?"), message: t('All {n} exam halls on {date} {time} will be deleted with their assignments.', { n: p.exams.length, date: fmtDate(d), time: `${p.start}–${p.end}` }), danger: true, okText: t("Delete period") }))
+    if (await confirm({ title: t("Delete whole period?"), message: t('All {n} exam halls on {date} {time} will be deleted with their assignments.', { n: p.exams.length, date: fmtDate(d), time: fmtRange(p.start, p.end) }), danger: true, okText: t("Delete period") }))
       if (await act(() => api.post('/exams/delete-period', { date: d, start_time: p.start, end_time: p.end }), t("Period deleted"))) reload();
   };
   const unassign = async (a) => {
@@ -109,7 +108,7 @@ export default function Schedule() {
             {g.periods.map((p) => (
               <div key={p.key} className="period">
                 <div className="period-head">
-                  <span className="period-time"><Clock size={16} /> {p.start} – {p.end}</span>
+                  <span className="period-time"><Clock size={16} /> {fmtRange(p.start, p.end)}</span>
                   <span className="muted">{t('{n} halls', { n: p.exams.length })}</span>
                   <span className="spacer" />
                   <button className="btn btn-sm btn-ghost" onClick={() => setForm({ mode: 'add', preset: { date: g.date, start_time: p.start, end_time: p.end } })}><Plus size={14} /> {t("Add hall")}</button>

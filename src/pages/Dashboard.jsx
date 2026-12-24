@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Building2, Users, CalendarDays, Wand2, AlertTriangle, UserCheck, UserX, Clock, Upload } from 'lucide-react';
-import { useData, Loader, CollegeBadge, fmtDate } from '../components/ui.jsx';
+import { useData, Loader, CollegeBadge, fmtDate, fmtRange } from '../components/ui.jsx';
 import { useT } from '../i18n.jsx';
 
 function Stat({ icon: Icon, label, value, sub, tone = 'blue' }) {
@@ -85,7 +85,7 @@ export default function Dashboard() {
                 <ul className="list">
                   {s.upcoming.map((p) => (
                     <li key={p.date + p.start_time}>
-                      <span><b>{fmtDate(p.date)}</b> <span className="muted">· {p.start_time}–{p.end_time}</span></span>
+                      <span><b>{fmtDate(p.date)}</b> <span className="muted">· {fmtRange(p.start_time, p.end_time)}</span></span>
                       <span className="pill pill-blue">{p.exams} {t("halls")}</span>
                     </li>
                   ))}

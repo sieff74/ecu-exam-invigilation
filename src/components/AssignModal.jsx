@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, AlertTriangle, Ban } from 'lucide-react';
 import { api } from '../api.js';
-import { Modal, CollegeBadge, Spinner, useUi, fmtDate } from './ui.jsx';
+import { Modal, CollegeBadge, Spinner, useUi, fmtDate, fmtRange } from './ui.jsx';
 import { useT } from '../i18n.jsx';
 
 /**
@@ -45,7 +45,7 @@ export default function AssignModal({ exam, assignment, onClose, onDone }) {
     <Modal wide title={assignment ? t('Replace {name}', { name: assignment.name }) : t('Assign invigilator')} onClose={onClose}>
       <div className="assign-ctx">
         <div><b>{t("Hall")} {exam.hall_number}</b>{exam.capacity ? ` · ${t('{n} seats', { n: exam.capacity })}` : ''}</div>
-        <div className="muted">{fmtDate(exam.date)} · {exam.start_time}–{exam.end_time} · <CollegeBadge abbr={exam.college_abbr} color={exam.college_color} /> {exam.subject}</div>
+        <div className="muted">{fmtDate(exam.date)} · {fmtRange(exam.start_time, exam.end_time)} · <CollegeBadge abbr={exam.college_abbr} color={exam.college_color} /> {exam.subject}</div>
         {assignment?.status === 'absent' && <div className="pill pill-red" style={{ marginTop: 6 }}>{assignment.name} {t("is marked absent")}</div>}
       </div>
       <div className="row-between" style={{ margin: '12px 0' }}>

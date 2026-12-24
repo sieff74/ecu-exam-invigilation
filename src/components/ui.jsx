@@ -29,6 +29,15 @@ export function useData(url, { poll } = {}) {
 }
 
 // ───────── formatting ─────────
+/** "13:00" → "1:00 م" (12-hour clock, ص / م in Arabic, AM / PM in English). */
+export function fmtTime(v) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(v || ''));
+  if (!m) return v || '';
+  const h = Number(m[1]);
+  return `${h % 12 || 12}:${m[2]} ${translate(h < 12 ? 'AM' : 'PM')}`;
+}
+/** "13:00", "15:00" → "1:00 م – 3:00 م" */
+export const fmtRange = (a, b) => (b ? `${fmtTime(a)} – ${fmtTime(b)}` : fmtTime(a));
 export function fmtDate(d, opts = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) {
   if (!d) return '';
   const [y, m, day] = d.split('-').map(Number);

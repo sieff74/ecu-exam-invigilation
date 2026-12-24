@@ -550,5 +550,7 @@ export default {
  "Big drawing hall – several committees": "قاعة رسم كبيرة – فيها كذا لجنة",
  "{n} no longer in the list (hidden)": "{n} مش موجودين في الشيت تاني (اتخفوا)",
  "Control rooms": "أماكن الكنترول",
- "Collect the papers from control": "استلام الورق من كنترول"
+ "Collect the papers from control": "استلام الورق من كنترول",
+ "AM": "ص",
+ "PM": "م"
 };

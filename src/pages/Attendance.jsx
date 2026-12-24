@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, X, RotateCcw, RefreshCw, History, ClipboardCheck } from 'lucide-react';
 import { api } from '../api.js';
-import { useData, Loader, CollegeBadge, StatusPill, Empty, useAction, fmtDate, hallLabel } from '../components/ui.jsx';
+import { useData, Loader, CollegeBadge, StatusPill, Empty, useAction, fmtDate, hallLabel, fmtRange } from '../components/ui.jsx';
 import AssignModal from '../components/AssignModal.jsx';
 import { useT } from '../i18n.jsx';
 
@@ -71,7 +71,7 @@ function Monitor() {
             </select>
             <select value={period} onChange={(e) => setPeriod(e.target.value)}>
               <option value="">{t("All periods")}</option>
-              {periods.map((p) => <option key={p} value={p}>{p.replace('-', ' – ')}</option>)}
+              {periods.map((p) => <option key={p} value={p}>{fmtRange(...p.split('-'))}</option>)}
             </select>
             <div className="seg">
               <button className={!status ? 'on' : ''} onClick={() => setStatus('')}>{t("All")}</button>
@@ -91,7 +91,7 @@ function Monitor() {
                   {rows.length === 0 && <tr><td colSpan={6} className="muted center">{t("No assignments match.")}</td></tr>}
                   {rows.map(({ exam: e, a }) => (
                     <tr key={a.id} className={a.status === 'absent' ? 'row-absent' : ''}>
-                      <td className="nowrap">{e.start_time}–{e.end_time}</td>
+                      <td className="nowrap">{fmtRange(e.start_time, e.end_time)}</td>
                       <td><b>{e.hall_number}</b>{a.committee ? <div className="muted tiny">{t('Committee {n}', { n: a.committee })}</div> : null}</td>
                       <td><CollegeBadge abbr={e.college_abbr} color={e.college_color} /></td>
                       <td><span className="nowrap">{a.name}</span> <CollegeBadge abbr={a.abbr} color={a.color} rank={a.rank} /></td>

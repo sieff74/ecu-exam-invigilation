@@ -512,6 +512,6 @@ thead .sticky-col { z-index: 3; background: var(--surface-2); }
 .instructions .thanks { font-weight: 700; }
 .instructions bdi { white-space: nowrap; }
 /* the search box has its own card; control rooms and instructions are separate cards below it */
-.find-wrap .find-card.info-card { margin-top: 16px; padding-top: 18px; }
+.find-wrap .find-card.info-card { margin-top: 36px; padding-top: 18px; }
 .find-wrap .find-card.info-card::before { display: none; }
 .info-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.05rem; }

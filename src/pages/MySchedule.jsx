@@ -1,6 +1,6 @@
 import { CalendarCheck, MapPin, Clock, Users, CheckCircle2, Building2, ExternalLink } from 'lucide-react';
 import { api } from '../api.js';
-import { useData, Loader, CollegeBadge, StatusPill, Empty, useUi, useAction, fmtDate, hallLabel } from '../components/ui.jsx';
+import { useData, Loader, CollegeBadge, StatusPill, Empty, useUi, useAction, fmtDate, hallLabel, fmtRange } from '../components/ui.jsx';
 import { useT } from '../i18n.jsx';
 
 export default function MySchedule({ me }) {
@@ -15,7 +15,7 @@ export default function MySchedule({ me }) {
   const inv = me.invigilator;
 
   const confirmAttendance = async (a) => {
-    if (await confirm({ title: t("Confirm attendance"), message: t('Confirm that you are present at {hall} at {time}?', { hall: hallLabel(a), time: `${a.start_time}–${a.end_time}` }), okText: "I'm present" }))
+    if (await confirm({ title: t("Confirm attendance"), message: t('Confirm that you are present at {hall} at {time}?', { hall: hallLabel(a), time: fmtRange(a.start_time, a.end_time) }), okText: "I'm present" }))
       if (await act(() => api.post(`/me/assignments/${a.id}/confirm`), t("Attendance confirmed"))) state.reload();
   };
 
@@ -65,7 +65,7 @@ function MyCard({ a, today, past, sameDayOnly, onConfirm }) {
         </div>
         <StatusPill status={a.status} />
       </div>
-      <div className="my-line"><Clock size={16} /> {a.start_time} – {a.end_time}</div>
+      <div className="my-line"><Clock size={16} /> {fmtRange(a.start_time, a.end_time)}</div>
       <div className="my-line"><MapPin size={16} /> <b>{hallLabel(a)}</b></div>
       <div className="my-line"><CollegeBadge abbr={a.college_abbr} color={a.college_color} /> <bdi>{a.subject || a.college_name}</bdi></div>
       <div className="my-co">

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, KeyRound, CalendarDays, Search, Eye, EyeOff, Users, Copy, UserCheck, UserX } from 'lucide-react';
 import { api } from '../api.js';
-import { useData, Loader, Modal, CollegeBadge, StatusPill, Empty, useUi, useAction, fmtDate, hallLabel } from '../components/ui.jsx';
+import { useData, Loader, Modal, CollegeBadge, StatusPill, Empty, useUi, useAction, fmtDate, hallLabel, fmtRange } from '../components/ui.jsx';
 import { useT } from '../i18n.jsx';
 
 export default function Invigilators() {
@@ -188,7 +188,7 @@ function ScheduleModal({ inv, onClose }) {
                 {state.data?.map((a) => (
                   <tr key={a.id}>
                     <td className="nowrap">{fmtDate(a.date)}</td>
-                    <td className="nowrap">{a.start_time}–{a.end_time}</td>
+                    <td className="nowrap">{fmtRange(a.start_time, a.end_time)}</td>
                     <td><b>{hallLabel(a)}</b></td>
                     <td><CollegeBadge abbr={a.college_abbr} color={a.college_color} /></td>
                     <td>{a.co_invigilator || <span className="muted">—</span>}</td>
