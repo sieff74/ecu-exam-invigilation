@@ -1,0 +1,117 @@
+import { useEffect, useState } from 'react';
+import { Search, ArrowRight, Clock, MapPin, Users, CalendarCheck, ExternalLink, LogIn } from 'lucide-react';
+import { api } from '../api.js';
+import { CollegeBadge, Spinner, fmtDate, hallLabel } from '../components/ui.jsx';
+import { useT, PrefToggles } from '../i18n.jsx';
+
+const ST = { present: ['Present', 'pill-green'], absent: ['Absent', 'pill-red'] };
+
+/** Public page: an invigilator types their name (Arabic or English), picks it, and sees their whole schedule. No password. */
+export default function FindSchedule({ onBack }) {
+  const t = useT();
+  const [colleges, setColleges] = useState([]);
+  const [college, setCollege] = useState('');
+  const [q, setQ] = useState('');
+  const [list, setList] = useState(null);
+  const [pick, setPick] = useState(null);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => { api.get('/public/colleges').then(setColleges).catch((e) => setError(e.message)); }, []);
+  useEffect(() => {
+    if (q.trim().length < 2) { setList(null); return; }
+    const timer = setTimeout(() => api.post('/public/search', { q, college_id: college || undefined }).then(setList).catch((e) => setError(e.message)), 250);
+    return () => clearTimeout(timer);
+  }, [q, college]);
+  useEffect(() => {
+    if (!pick) { setData(null); return; }
+    api.get(`/public/schedule/${pick.id}`).then(setData).catch((e) => setError(e.message));
+  }, [pick]);
+
+  return (
+    <div className="find-wrap">
+      <div className="public-bar"><PrefToggles /></div>
+      <div className="find-card">
+        <div className="find-head">
+          <img src="/ecu-logo.png" alt={t('Egyptian Chinese University')} />
+          <div><h1>{t('Invigilation schedule')}</h1><p className="muted">{t('Type your name and choose your college')}</p></div>
+          {onBack && <button className="btn btn-ghost btn-sm" onClick={onBack}><LogIn size={14} /> {t('Admin sign-in')}</button>}
+        </div>
+        {error && <div className="alert alert-error">{error}</div>}
+
+        {!pick ? (
+          <>
+            <div className="find-form">
+              <label className="field"><span>{t('Name')}</span>
+                <div className="search big"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('e.g. Reham Mohamed')} autoFocus dir="auto" /></div>
+              </label>
+              <label className="field"><span>{t('College')}</span>
+                <select value={college} onChange={(e) => setCollege(e.target.value)}>
+                  <option value="">{t('All colleges')}</option>
+                  {colleges.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.abbr})</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="find-results">
+              {q.trim().length < 2 && <p className="muted center">{t('Type at least 2 letters of your name')}</p>}
+              {list && list.length === 0 && <p className="muted center">{t('No name like this – try part of the name only, or change the college')}</p>}
+              {list?.map((i) => (
+                <button key={i.id} className="find-person" onClick={() => setPick(i)}>
+                  <span className="name-cell" style={{ borderInlineStartColor: i.color }} dir="auto">{i.name}</span>
+                  <CollegeBadge abbr={i.abbr} color={i.color} rank={i.rank} /> <span className="muted small">{i.college_name}{i.rank === 'assistant' ? ` · ${t('Assistant lecturer')}` : ''}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : !data ? <div className="center-pad"><Spinner /></div> : (
+          <Schedule data={data} onBack={() => setPick(null)} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Schedule({ data, onBack }) {
+  const t = useT();
+  const { invigilator: inv, assignments: list, today } = data;
+  const upcoming = list.filter((a) => a.date >= today);
+  const past = list.filter((a) => a.date < today);
+  return (
+    <>
+      <div className="find-me">
+        <button className="btn btn-ghost btn-sm" onClick={onBack}><ArrowRight size={14} className="flip-ltr" /> {t('Search again')}</button>
+        <h2 dir="auto">{inv.name}</h2>
+        <div><CollegeBadge abbr={inv.abbr} color={inv.color} rank={inv.rank} /> <span className="muted">{inv.college_name}{inv.rank === 'assistant' ? ` · ${t('Assistant lecturer')}` : ''}</span></div>
+        <div className="find-stats">
+          <span><b>{list.length}</b> {t('committees')}</span>
+          <span><b>{upcoming.length}</b> {t('upcoming')}</span>
+          <span><b>{new Set(list.map((a) => a.date)).size}</b> {t('days')}</span>
+        </div>
+        {data.sheetLink && <a className="btn btn-sm" href={data.sheetLink} target="_blank" rel="noreferrer"><ExternalLink size={14} /> {t('Full exam schedule (Google Sheet)')}</a>}
+      </div>
+      {list.length === 0 && <div className="empty"><CalendarCheck size={34} /><h3>{t('No committees assigned to you yet')}</h3></div>}
+      {upcoming.length > 0 && <h3 className="h3">{t('Upcoming committees')}</h3>}
+      <div className="find-list">{upcoming.map((a, i) => <Item key={i} a={a} today={today} />)}</div>
+      {past.length > 0 && <h3 className="h3">{t('Past committees')}</h3>}
+      <div className="find-list past">{past.map((a, i) => <Item key={i} a={a} today={today} />)}</div>
+    </>
+  );
+}
+
+function Item({ a, today }) {
+  const t = useT();
+  const st = ST[a.status];
+  return (
+    <div className={`find-item ${a.date === today ? 'today' : ''}`} style={{ borderInlineStartColor: a.college_color }}>
+      <div className="row-between">
+        <b>{a.date === today && <span className="pill pill-blue">{t('Today')}</span>} {fmtDate(a.date, { weekday: 'long', day: 'numeric', month: 'long' })}</b>
+        {st && <span className={`pill ${st[1]}`}>{t(st[0])}</span>}
+      </div>
+      <div className="find-line"><Clock size={16} /> <span dir="ltr">{a.start_time} – {a.end_time}</span></div>
+      <div className="find-line"><MapPin size={16} /> <b dir="auto">{hallLabel(a)}</b> <CollegeBadge abbr={a.college_abbr} color={a.college_color} /> <span className="muted small">{a.subject || a.college_name}</span></div>
+      <div className="find-line"><Users size={16} /> {t('With you in the committee:')}{' '}
+        {a.co.length ? a.co.map((c, i) => <span key={i} className="co"><b dir="auto">{c.name}</b> <CollegeBadge abbr={c.abbr} color={c.color} rank={c.rank} /></span>) : <span className="muted">{t('not decided yet')}</span>}
+      </div>
+    </div>
+  );
+}
