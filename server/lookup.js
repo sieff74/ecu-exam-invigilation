@@ -151,3 +151,18 @@ export async function schedule(id) {
   if (!p) return null;
   return { invigilator: person(p), today: today(), sheetLink: links().public, assignments: p.items };
 }
+
+/**
+ * Everyone's schedule in one small file, for the browser to search by itself (no request per letter typed).
+ * People are listed once; each committee refers to its partners by their position in the list.
+ */
+export async function allData() {
+  const { list, builtAt } = await getLookup();
+  const index = new Map(list.map((p, i) => [p.id, i]));
+  const people = list.map((p) => [p.id, p.name, p.code, p.rank === 'assistant' ? 1 : 0]);
+  const keyOf = new Map(list.map((p) => [p, `${normName(p.name)}|${p.code}`]));
+  const byKey = new Map(list.map((p) => [keyOf.get(p), p]));
+  const items = list.map((p) => p.items.map((a) => [a.date, a.start_time, a.end_time, a.hall_number, a.hall_kind[0], a.committee ?? 0,
+    a.college_abbr || '', a.subject || '', a.co.map((c) => index.get(byKey.get(`${normName(c.name)}|${c.abbr}`)?.id) ?? -1)]));
+  return { v: 1, builtAt, today: today(), sheetLink: links().public, colleges: COLLEGES.map(({ id, abbr, name, color }) => ({ id, abbr, name, color })), people, items };
+}

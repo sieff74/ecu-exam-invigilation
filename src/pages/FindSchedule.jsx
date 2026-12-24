@@ -4,6 +4,14 @@ import { CONTROLS, INSTRUCTIONS, INSTRUCTIONS_TITLE, INSTRUCTIONS_INTRO, INSTRUC
 import { api } from '../api.js';
 import { CollegeBadge, Spinner, fmtDate, hallLabel } from '../components/ui.jsx';
 import { useT, PrefToggles } from '../i18n.jsx';
+import { lookup } from '../lookup-client.js';
+
+// Vercel: search in the browser from one cached file. Full site: ask the server.
+const source = __LOOKUP_ONLY__ ? lookup : {
+  colleges: () => api.get('/public/colleges'),
+  search: (q, college) => api.post('/public/search', { q, college_id: college || undefined }),
+  schedule: (id) => api.get(`/public/schedule/${id}`),
+};
 
 const ST = { present: ['Present', 'pill-green'], absent: ['Absent', 'pill-red'] };
 
@@ -18,15 +26,15 @@ export default function FindSchedule({ onBack }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
-  useEffect(() => { api.get('/public/colleges').then(setColleges).catch((e) => setError(e.message)); }, []);
+  useEffect(() => { source.colleges().then(setColleges).catch((e) => setError(e.message)); }, []);
   useEffect(() => {
     if (q.trim().length < 2) { setList(null); return; }
-    const timer = setTimeout(() => api.post('/public/search', { q, college_id: college || undefined }).then(setList).catch((e) => setError(e.message)), 250);
+    const timer = setTimeout(() => source.search(q, college).then(setList).catch((e) => setError(e.message)), __LOOKUP_ONLY__ ? 60 : 250);
     return () => clearTimeout(timer);
   }, [q, college]);
   useEffect(() => {
     if (!pick) { setData(null); return; }
-    api.get(`/public/schedule/${pick.id}`).then(setData).catch((e) => setError(e.message));
+    source.schedule(pick.id).then(setData).catch((e) => setError(e.message));
   }, [pick]);
 
   return (
@@ -63,13 +71,13 @@ export default function FindSchedule({ onBack }) {
                 </button>
               ))}
             </div>
-            <Controls colleges={colleges} />
-            <Instructions />
           </>
         ) : !data ? <div className="center-pad"><Spinner /></div> : (
           <Schedule data={data} onBack={() => setPick(null)} />
         )}
       </div>
+      <Controls colleges={colleges} />
+      <Instructions />
     </div>
   );
 }
@@ -97,7 +105,6 @@ function Schedule({ data, onBack }) {
       <div className="find-list">{upcoming.map((a, i) => <Item key={i} a={a} today={today} />)}</div>
       {past.length > 0 && <h3 className="h3">{t('Past committees')}</h3>}
       <div className="find-list past">{past.map((a, i) => <Item key={i} a={a} today={today} />)}</div>
-      <Instructions />
     </>
   );
 }
@@ -128,7 +135,7 @@ function Controls({ colleges }) {
   const t = useT();
   if (!colleges.length) return null;
   return (
-    <section className="info-box">
+    <section className="find-card info-card">
       <h3><Building2 size={18} /> {t('Control rooms')}</h3>
       <div className="control-grid">
         {colleges.filter((c) => CONTROLS[c.abbr]).map((c) => (
@@ -145,7 +152,7 @@ function Controls({ colleges }) {
 /** The exams office's instructions (official Arabic text, shown as written in both languages). */
 function Instructions() {
   return (
-    <section className="info-box instructions" dir="rtl" lang="ar">
+    <section className="find-card info-card instructions" dir="rtl" lang="ar">
       <h3><ClipboardList size={18} /> {INSTRUCTIONS_TITLE}</h3>
       <p>{INSTRUCTIONS_INTRO}</p>
       <ol>{INSTRUCTIONS.map((x, i) => <li key={i}>{ltrBits(x)}</li>)}</ol>
