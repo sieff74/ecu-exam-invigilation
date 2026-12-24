@@ -44,7 +44,7 @@ export default function FindSchedule({ onBack }) {
           <>
             <div className="find-form">
               <label className="field"><span>{t('Name')}</span>
-                <div className="search big"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('e.g. Reham Mohamed')} autoFocus dir="auto" /></div>
+                <div className="search big"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} autoFocus dir="auto" /></div>
               </label>
               <label className="field"><span>{t('College')}</span>
                 <select value={college} onChange={(e) => setCollege(e.target.value)}>
