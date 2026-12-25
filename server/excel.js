@@ -196,7 +196,7 @@ export function splitPeople(cell) {
   const re = /([^()]+?)\s*\(\s*([A-Za-z][A-Za-z&]{0,9})\s*\)/g;
   let m, last = 0;
   while ((m = re.exec(cell))) {
-    let name = clean(m[1]);
+    let name = clean(m[1]).replace(/^[\d٠-٩]+[\s.\-–)]*/, '').trim(); // a number typed before the name: "1فاطمه سامى" 
     const prev = out[out.length - 1];
     if (prev?.code) {
       const tail = name.match(/^م\.?(?:\s+|$)(.*)$/); // "(CS) م …" with a space
