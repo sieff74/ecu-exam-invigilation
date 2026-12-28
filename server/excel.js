@@ -221,7 +221,9 @@ export function splitPeople(cell) {
 export async function readExamWorkbook(buffer, filename, sheetName) {
   const { wb, ws: only } = await loadSheet(buffer, filename, sheetName);
   const palette = themePalette(wb);
-  const sheets = str(sheetName) ? [only] : wb.worksheets.filter((w) => w.rowCount > 0 && w.state !== 'hidden' && w.state !== 'veryHidden');
+  // Every tab is read, hidden ones too: the exams office hides the tabs of days that are over, and those
+  // committees must stay in each invigilator's schedule and count (hidden ROWS are still left out, below).
+  const sheets = str(sheetName) ? [only] : wb.worksheets.filter((w) => w.rowCount > 0);
   const rows = [], tabs = [], problems = [];
   let ref = new Date();
   for (const ws of sheets) {
