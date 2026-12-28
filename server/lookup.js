@@ -5,7 +5,7 @@
 import crypto from 'node:crypto';
 import { readExamWorkbook, readInvigilatorSheet, parseDate, parseTime, parseTimeRange, toLatinDigits, str } from './excel.js';
 import { fetchSheet } from './sheets.js';
-import { DEFAULT_COLLEGES, DEFAULT_SHEETS } from './ecu-defaults.js';
+import { DEFAULT_COLLEGES, DEFAULT_SHEETS, skipDates } from './ecu-defaults.js';
 
 export const normName = (s) => str(s).toLowerCase().replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه')
   .replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
@@ -61,7 +61,7 @@ export async function buildLookup(examBuffer, taBuffer) {
       if (range) [start, end] = range;
     }
     const hall = toLatinDigits(str(r.number)).replace(/\s+/g, ' ').trim();
-    if (!date || !start || !end || !hall) continue;
+    if (!date || !start || !end || !hall || skipDates().has(date)) continue; // SKIP_DATES: a day that is not counted
     const college = byCode.get(str(r.college).toUpperCase()) || null;
     const ppl = (r.people || []).filter((p) => byCode.has(str(p.code).toUpperCase())).map((p) => ({ ...p, code: str(p.code).toUpperCase() }));
     rows.push({ date, start, end, hall, college, subject: str(r.subject), people: ppl, note: (r.notes || []).join('، ') });

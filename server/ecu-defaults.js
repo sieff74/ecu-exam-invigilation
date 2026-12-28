@@ -15,3 +15,9 @@ export const DEFAULT_SHEETS = {
   sheet_inv_url: 'https://docs.google.com/spreadsheets/d/1znUOnEzudWalNQzD_fnHke18Xnup8bGDqVjGaux5Qhg/edit?usp=sharing',
   public_sheet_link: 'https://docs.google.com/spreadsheets/d/1hSU8Aadqs_0l1nku5StWbr1kkV3DwTCu2XSXTfiyYoY/edit?usp=sharing',
 };
+
+// Days that are not counted at all (their committees are left out of every schedule and count), e.g. a day before
+// the real exam period. Vercel can override this with the SKIP_DATES environment variable: 2026-12-23,2027-01-01
+export const SKIP_DATES = ['2026-12-23'];
+export const skipDates = () => new Set(
+  (typeof process !== 'undefined' && process.env?.SKIP_DATES ? process.env.SKIP_DATES.split(',') : SKIP_DATES).map((d) => d.trim()).filter(Boolean));

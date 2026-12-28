@@ -1,5 +1,6 @@
 // Excel (.xlsx) / CSV reading and writing helpers built on ExcelJS.
 import ExcelJS from 'exceljs';
+import { skipDates } from './ecu-defaults.js';
 import { Readable } from 'node:stream';
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\s_\-.:#()]+/g, ' ').trim();
@@ -252,6 +253,7 @@ export async function readExamWorkbook(buffer, filename, sheetName) {
     const tabDate = parseTabDate(ws.name, ref);
     if (!map.date && !tabDate) { problems.push(`Tab "${ws.name}" skipped: the date could not be read from the tab name (name it like "السبت 26/12")`); continue; }
     if (tabDate) ref = new Date(tabDate + 'T00:00:00');
+    if (tabDate && skipDates().has(tabDate)) continue; // a day that is not counted (SKIP_DATES)
     let n = 0;
     for (let r = start; r <= ws.rowCount; r++) {
       const row = ws.getRow(r);
