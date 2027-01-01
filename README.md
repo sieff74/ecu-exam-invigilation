@@ -117,3 +117,13 @@ data/          SQLite database (created on first start)
 لو ما حطّيتهمش، بيتاخد اللينكين اللي في `server/ecu-defaults.js`.
 
 النسخة الكاملة، بالإدارة والحضور والتعديل من الموقع، بتشتغل على جهازك بـ `npm start`.
+
+## النشر على Render (مجاني، من غير ما يتقفل في نص الشهر)
+
+نفس صفحة البحث، بتقرا الشيتين من Google Sheets على طول. الخطة المجانية فيها 750 ساعة في الشهر، وده بيكفي الشهر كله. لو محدش فتح الموقع 15 دقيقة بينام، وأول واحد يفتحه بعدها بيستنى حوالي دقيقة.
+
+1. ادخل [render.com](https://render.com) بحساب GitHub.
+2. **New → Blueprint**، واختار الريبو ده. Render بيقرا الإعدادات من `render.yaml` لوحده.
+3. دوس **Apply / Deploy**، واستنى لحد ما يكتب **Live**. اللينك بيبقى زي `ecu-exam-invigilation.onrender.com`.
+
+لو عايز تغيّر لينكات الشيتات: من صفحة الخدمة على Render ← **Environment**، وضيف `EXAMS_SHEET_URL` و `TAS_SHEET_URL`.

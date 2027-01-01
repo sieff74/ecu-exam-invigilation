@@ -10,7 +10,7 @@ import '@fontsource/cairo/800.css';
 import './styles.css';
 
 // Vercel Web Analytics (visitor counts in the Vercel dashboard) – only on the Vercel lookup site
-if (__LOOKUP_ONLY__) import('@vercel/analytics').then(({ inject }) => inject());
+if (__VERCEL__) import('@vercel/analytics').then(({ inject }) => inject());
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

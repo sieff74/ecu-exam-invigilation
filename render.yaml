@@ -1,0 +1,12 @@
+# Render (free web service): the schedule lookup, read straight from the Google Sheets.
+services:
+  - type: web
+    name: ecu-exam-invigilation
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && LOOKUP_ONLY=1 npm run build
+    startCommand: node server/lookup-server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
