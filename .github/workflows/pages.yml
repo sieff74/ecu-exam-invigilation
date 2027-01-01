@@ -5,7 +5,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '*/10 * * * *'   # GitHub may start scheduled runs a few minutes late
+    # off the top of the hour, as GitHub recommends (scheduled runs can still start late)
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
 
 permissions:
