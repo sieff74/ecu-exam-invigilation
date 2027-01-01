@@ -54,7 +54,7 @@ export default function FindSchedule({ onBack }) {
       <div className="public-bar"><PrefToggles /></div>
       <div className="find-card">
         <div className="find-head">
-          <img src="/ecu-logo.png" alt={t('Egyptian Chinese University')} />
+          <img src={`${import.meta.env.BASE_URL}ecu-logo.png`} alt={t('Egyptian Chinese University')} />
           <div><h1>{t('Invigilation schedule')}</h1><p className="muted">{t('Type your name and choose your college')}</p></div>
           {onBack && <button className="btn btn-ghost btn-sm" onClick={onBack}><LogIn size={14} /> {t('Admin sign-in')}</button>}
         </div>

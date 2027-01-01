@@ -9,7 +9,7 @@ async function load() {
   // fresh enough → use it; after a minute, read again (Vercel answers at once from its saved copy)
   if (data && Date.now() - loadedAt < 60 * 1000) return data;
   if (!loading) {
-    loading = fetch('/api/public/data').then(async (r) => {
+    loading = fetch(__DATA_URL__.startsWith('/') ? __DATA_URL__ : `${import.meta.env.BASE_URL}${__DATA_URL__}?t=${Math.floor(Date.now() / 60000)}`).then(async (r) => {
       const d = await r.json().catch(() => null);
       if (!r.ok || !d) throw new Error(d?.error || `Request failed (${r.status})`);
       const college = new Map(d.colleges.map((c) => [c.abbr, c]));

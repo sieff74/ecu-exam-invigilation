@@ -48,7 +48,7 @@ function Shell({ me, logout }) {
     <div className="shell">
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <div className="brand">
-          <img src="/ecu-logo.png" alt={t('Egyptian Chinese University')} />
+          <img src={`${import.meta.env.BASE_URL}ecu-logo.png`} alt={t('Egyptian Chinese University')} />
           <small>{t('Exams Office · Invigilation')}</small>
         </div>
         <nav>
@@ -77,7 +77,7 @@ function Shell({ me, logout }) {
       <main className="main">
         <header className="topbar">
           <button className="icon-btn mobile-only" onClick={() => setOpen(true)} aria-label={t("Menu")}><Menu /></button>
-          <img src="/ecu-icon.png" alt="" />
+          <img src={`${import.meta.env.BASE_URL}ecu-icon.png`} alt="" />
           <span className="topbar-title">{isAdmin ? t('Admin Console') : t('Invigilator Portal')}</span>
         </header>
         <div className="content">

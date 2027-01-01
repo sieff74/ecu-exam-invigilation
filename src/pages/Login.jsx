@@ -32,7 +32,7 @@ function Brand() {
   const t = useT();
   return (
     <>
-      <img className="login-logo" src="/ecu-logo.png" alt={t('Egyptian Chinese University')} />
+      <img className="login-logo" src={`${import.meta.env.BASE_URL}ecu-logo.png`} alt={t('Egyptian Chinese University')} />
       <h1>{t('Exams Office')}</h1>
       <p className="muted">{t('Exam scheduling & invigilator management')}</p>
     </>

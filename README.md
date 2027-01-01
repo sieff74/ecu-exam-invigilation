@@ -127,3 +127,14 @@ data/          SQLite database (created on first start)
 3. دوس **Apply / Deploy**، واستنى لحد ما يكتب **Live**. اللينك بيبقى زي `ecu-exam-invigilation.onrender.com`.
 
 لو عايز تغيّر لينكات الشيتات: من صفحة الخدمة على Render ← **Environment**، وضيف `EXAMS_SHEET_URL` و `TAS_SHEET_URL`.
+
+## النشر على GitHub Pages (مجاني، من غير سيرفر، ومش بيتقفل)
+
+GitHub بيقرا الشيتين لوحده كل 10 دقايق تقريباً (ملف `.github/workflows/pages.yml`)، ويعمل منهم `data.json`، وبعدين بينشر صفحة البحث. اللينك: `https://sieff74.github.io/ecu-exam-invigilation/`
+
+مرة واحدة بس:
+1. الريبو ← **Settings** ← **General** ← تحت خالص **Change repository visibility** ← **Public**.
+2. **Settings** ← **Pages** ← **Source: GitHub Actions**.
+3. **Actions** ← **Publish schedule lookup** ← **Run workflow**.
+
+لو Google ما ردّش في مرة، الموقع بيفضل على آخر نسخة سليمة لحد المرة الجاية.
